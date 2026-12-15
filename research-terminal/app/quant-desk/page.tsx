@@ -39,6 +39,21 @@ html[data-theme=light] main.qd progress{accent-color:#006c50}
 @media(max-width:800px){.qd .cols{grid-template-columns:1fr}.qd .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.qd .stamp{text-align:left}.qd article,.qd section{padding:13px}.qd .row{flex-wrap:wrap}}
 `
 
+async function readLibrary(db: Awaited<ReturnType<typeof createClient>>, owner: string) {
+  try {
+    const {data,error} = await db.from('jarvis_desk_library')
+      .select('code,revision,published_at,title,thesis,protocol,evidence,challenge,blockers')
+      .eq('owner_id',owner).order('published_at',{ascending:false}).limit(25)
+    return error ? null : data
+  } catch {
+    return null
+  }
+}
+
+function snapshotExpired(date: Date) {
+  return Date.now() - date.getTime() > 86400000
+}
+
 export default async function QuantDesk() {
   const db = await createClient()
   const {data:{user}} = await db.auth.getUser()
@@ -47,7 +62,8 @@ export default async function QuantDesk() {
   if (!data || error) return <main className="qd"><style>{css}</style><Link href="/">← Jarvis</Link><h1>Quant Desk</h1><p>{error?'Report unavailable. Retry later.':'No released report for this account.'}</p></main>
   const r = data.report as Report
   const date = new Date(data.recorded_at)
-  const old = Date.now()-date.getTime()>86400000
+  const library = await readLibrary(db, user.id)
+  const old = snapshotExpired(date)
   const stamp = date.toLocaleString('en-GB',{timeZone:'Asia/Jakarta',dateStyle:'medium',timeStyle:'short'})
   return <main className="qd"><style>{css}</style><div>
     <nav><Link href="/">← Jarvis / Terminal</Link><span>Private research &nbsp; / &nbsp; IDX</span><a href="?refresh=1" rel="nofollow">Refresh report ↻</a></nav>
@@ -59,6 +75,20 @@ export default async function QuantDesk() {
       <article><small>Research trials</small><strong>{r.trials}</strong><p>{r.rejected} rejected · excludes fixtures</p></article>
       <article><small>Incremental spend</small><strong>USD {r.spent}</strong><p>Budget USD {r.budget} · reported</p></article>
     </div>
+    <section style={{marginBottom:12}} aria-label="Private research library">
+      <h2>Research library · Latest drafts</h2>
+      {library === null ? <p>Library unavailable. Snapshot remains readable.</p> : !library.length ? <p>No drafts released.</p> : library.map(paper => (
+        <details key={paper.code + ':' + paper.revision}>
+          <summary><span>{paper.code} · {paper.title}</span><em className="warn">Unvalidated</em></summary>
+          <p>Revision {paper.revision} · {new Date(paper.published_at).toLocaleString('en-GB',{timeZone:'Asia/Jakarta'})} WIB</p>
+          <b>Hypothesis</b><p>{paper.thesis}</p>
+          <b>Proposed test</b><p>{paper.protocol}</p>
+          <b>Evidence and limits</b><p>{paper.evidence}</p>
+          <b>What could disprove it</b><p>{paper.challenge}</p>
+          <b className="warn">Testing blocked</b><p>{paper.blockers}</p>
+        </details>
+      ))}
+    </section>
     <div className="cols"><div>
       <section><h2>01 / Development roadmap</h2>{r.roadmap.map(([name,state,note],i)=><details key={name} open={state==='Blocked'}><summary><span><b>{i+1}.</b> {name}</span><em data-state={state}>{state}</em></summary><p>{note}</p></details>)}</section>
       <section><h2>02 / Execution log</h2>{r.logs.map(([state,text],i)=><div className="row log" key={i}><em data-state={state}>{state}</em><span>{text}</span></div>)}</section>
