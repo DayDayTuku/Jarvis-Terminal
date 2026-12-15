@@ -25,6 +25,17 @@ const css = `
 .qd summary{cursor:pointer}.qd summary:hover{color:#73bdff}.qd b{color:#71baff;font-weight:500}.qd em{font-style:normal;font-size:11px;text-transform:uppercase;color:#9aafc2}
 .qd [data-state=Complete],.qd [data-state=PASS],.qd .good{color:#5dd7ae}.qd [data-state=Blocked],.qd [data-state=BLOCKED],.qd .warn{color:#f6ba63}
 .qd .row>span{flex:1}.qd progress{width:100%;height:6px;accent-color:#5dd7ae}.qd section+section{margin-top:12px}.qd .stamp{text-align:right}.qd .log{align-items:baseline}.qd .log em{min-width:62px}
+main.qd nav{padding-right:46px}main.qd summary b:before{content:'＋ '}main.qd details[open] summary b:before{content:'− '}
+html[data-theme=light] main.qd article,html[data-theme=light] main.qd section{background:#fffefa;border-color:#d3d6d7}
+html[data-theme=light] main.qd .band{background:#fff4dd;border-color:#ab5800}
+html[data-theme=light] main.qd :is(nav,details,.row){border-color:#d3d6d7}
+html[data-theme=light] main.qd :is(h2,summary,strong,.row span){color:#18222d!important}
+html[data-theme=light] main.qd :is(nav,small,p,em){color:#485968!important}
+html[data-theme=light] main.qd :is(b,a){color:#115d98!important}
+html[data-theme=light] main.qd :is([data-state=Complete],[data-state=PASS],.good){color:#006c50!important}
+html[data-theme=light] main.qd :is([data-state=Blocked],[data-state=BLOCKED],.warn){color:#924400!important}
+html[data-theme=light] main.qd progress{accent-color:#006c50}
+@media(max-width:550px){.qd nav span{display:none}.qd strong{font-size:24px}.qd nav{letter-spacing:0}}
 @media(max-width:800px){.qd .cols{grid-template-columns:1fr}.qd .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.qd .stamp{text-align:left}.qd article,.qd section{padding:13px}.qd .row{flex-wrap:wrap}}
 `
 
@@ -49,7 +60,7 @@ export default async function QuantDesk() {
       <article><small>Incremental spend</small><strong>USD {r.spent}</strong><p>Budget USD {r.budget} · reported</p></article>
     </div>
     <div className="cols"><div>
-      <section><h2>01 / Development roadmap</h2>{r.roadmap.map(([name,state,note],i)=><details key={name} open={state==='Blocked'}><summary><span><b>＋ {i+1}.</b> {name}</span><em data-state={state}>{state}</em></summary><p>{note}</p></details>)}</section>
+      <section><h2>01 / Development roadmap</h2>{r.roadmap.map(([name,state,note],i)=><details key={name} open={state==='Blocked'}><summary><span><b>{i+1}.</b> {name}</span><em data-state={state}>{state}</em></summary><p>{note}</p></details>)}</section>
       <section><h2>02 / Execution log</h2>{r.logs.map(([state,text],i)=><div className="row log" key={i}><em data-state={state}>{state}</em><span>{text}</span></div>)}</section>
     </div><div>
       <section><h2>03 / Data coverage</h2><p>Years covered {r.years??'—'} · Missing observations {r.gaps??'—'}</p>{r.coverage.map(([name,source,state])=><div className="row" key={name}><span>{name}<br/><small>{source}</small></span><em data-state={state}>{state}</em></div>)}</section>
