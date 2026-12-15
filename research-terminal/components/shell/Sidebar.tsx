@@ -37,6 +37,17 @@ export default function Sidebar({
         <Image src="/jarvis-logo-128.png" alt="" width={128} height={128} priority />
       </div>
       <Navigation active={active} onSelect={onSelectPillar} />
+      {desk && <>
+        <style>{`.side-nav .qd-mobile{display:none}
+          @media(max-width:720px){
+            .side-nav:has(.qd-mobile) .pillar-nav{min-width:0;width:80%;flex:1 1 80%}
+            .side-nav .qd-mobile{display:flex;flex:0 0 20%;height:56px;align-items:center;justify-content:center;flex-direction:column;gap:5px;font:inherit;font-size:15px;color:var(--text);border:0;background:transparent}
+            .side-nav .qd-mobile small{font-size:7px;letter-spacing:.03em}
+          }`}</style>
+        <button className="qd-mobile" type="button" aria-label="Quant Desk" onClick={() => router.push('/quant-desk')}>
+          <span aria-hidden="true">∑</span><small>QUANT DESK</small>
+        </button>
+      </>}
       <div className="side-tools">
         {desk && (
           <button type="button" title="Quant Desk" aria-label="Quant Desk" data-label="QUANT DESK" onClick={() => router.push('/quant-desk')}>
